@@ -63,6 +63,14 @@ th[draggable]{cursor:grab}
 th.qui{box-shadow:inset 3px 0 var(--mg)}
 tr.fil th{padding:0 6px 8px 10px}
 tr.fil input{width:100%;min-width:64px;padding:4px 6px;font-weight:400;color:var(--tx)}
+th.pu,td.pu{width:34px;padding:0 0 0 6px}
+button.pin{border:0;background:none;padding:5px;line-height:0;color:var(--mu);opacity:.4}
+button.pin svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round}
+tr:hover button.pin,button.pin:focus-visible{opacity:1}
+button.pin:hover{color:var(--ac)}
+button.pin[aria-pressed=true]{opacity:1;color:var(--mg)}
+button.pin[aria-pressed=true] svg{fill:currentColor}
+tr.fis td{background:color-mix(in srgb,var(--mg) 7%,transparent)}
 td.breve{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mu)}
 #tip{position:fixed;z-index:8;max-width:min(560px,60vw);max-height:80vh;overflow:hidden;pointer-events:none;background:var(--pan);color:var(--tx);border:1px solid var(--ac);border-radius:8px;padding:10px 14px;box-shadow:0 6px 24px #0005}
 .combo{position:relative}
@@ -153,6 +161,8 @@ const opt=(v,t,s)=>`<option value="${esc(v)}"${v===s?" selected":""}>${esc(t)}</
 const ritardo=l=>l.fine&&l.fine<S.oggi&&!sta(l.statoId)?.concluso;
 const selStato=l=>`<select class="st" data-l="${esc(l.id)}" aria-label="Stato" ${tinta(sta(l.statoId))}>${S.stati.map(s=>opt(s.id,s.nome,l.statoId)).join("")}</select>`;
 const attivaStati=()=>$$("select.st").forEach(e=>{e.onclick=x=>x.stopPropagation();e.onchange=run(async()=>{try{await cmd("lavoro.stato",{id:e.dataset.l,statoId:e.value},"Stato aggiornato")}catch(x){draw();throw x}})});
+const fissa=l=>cmd("lavoro.fissa",{id:l.id,fissato:!l.fissato},l.fissato?"Puntina tolta":"Lavoro fissato in alto");
+const puntina=l=>`<td class="pu"><button class="pin" data-pin="${esc(l.id)}" aria-pressed="${!!l.fissato}" aria-label="Fissa in alto: ${esc(l.titolo)}" title="${l.fissato?"Togli dall’alto":"Fissa in alto"}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h5l-.8 5 2.3 2.5H4l2.3-2.5zM8 9v5.5"/></svg></button></td>`;
 const passa=(l,f)=>(!f.stati.length||f.stati.includes(l.statoId)!==f.escludi)&&(!f.clienteId||l.clienteId===f.clienteId)&&trovaTesto(l,f.testo)&&Object.entries(f.colonne).every(([k,t])=>contiene(COL[k][1](l),t));
 const trovaTesto=(l,t)=>{const s=[l.titolo,l.descrizione,cli(l.clienteId)?.nome,...l.note.map(n=>n.testo)].join("\n");return piatto(t).split(/\s+/).every(p=>contiene(s,p))};
 const uguali=(a,b)=>a.clienteId===b.clienteId&&a.testo.trim()===b.testo.trim()&&a.stati.length===b.stati.length&&(!a.stati.length||a.escludi===b.escludi)&&a.stati.every(s=>b.stati.includes(s))&&Object.keys(COL).every(k=>(a.colonne[k]??"").trim()===(b.colonne[k]??"").trim());
@@ -243,11 +253,12 @@ function cellaLav(k,x){switch(k){
   default:return`<td class="mu">${x.note.length||""}</td>`}}
 // filtri: mostra le caselle di ricerca sotto i titoli (solo nell'elenco generale).
 function tabella(l,{cliente=true,filtri=false}={}){const col=S.vista.colonne.filter(k=>cliente||k!=="cliente"),o=S.vista.ordina||"fine",giu=S.vista.decrescente;
-  return`<div class="box" style="padding:4px 6px;overflow-x:auto"><table><thead><tr>${col.map(k=>`<th draggable="true" data-k="${k}"${k===o?` aria-sort="${giu?"descending":"ascending"}"`:""}><button title="Clic: ordina. Trascina (o Alt+frecce): sposta la colonna">${COL[k][0]}${k===o?giu?" ▼":" ▲":""}</button></th>`).join("")}</tr>
-  ${filtri?`<tr class="fil">${col.map(k=>`<th><input type="search" data-cf="${k}" placeholder="Filtra" aria-label="Filtra ${COL[k][0]}" maxlength="200" value="${esc(F.colonne[k])}"></th>`).join("")}</tr>`:""}</thead>
-  <tbody>${l.map(x=>`<tr class="cl" data-v="${esc(x.id)}">${col.map(k=>cellaLav(k,x)).join("")}</tr>`).join("")||`<tr><td class="empty" colspan="${col.length}">Nessun lavoro corrisponde al filtro.</td></tr>`}</tbody></table></div>`}
+  return`<div class="box" style="padding:4px 6px;overflow-x:auto"><table><thead><tr><th class="pu"></th>${col.map(k=>`<th draggable="true" data-k="${k}"${k===o?` aria-sort="${giu?"descending":"ascending"}"`:""}><button title="Clic: ordina. Trascina (o Alt+frecce): sposta la colonna">${COL[k][0]}${k===o?giu?" ▼":" ▲":""}</button></th>`).join("")}</tr>
+  ${filtri?`<tr class="fil"><th class="pu"></th>${col.map(k=>`<th><input type="search" data-cf="${k}" placeholder="Filtra" aria-label="Filtra ${COL[k][0]}" maxlength="200" value="${esc(F.colonne[k])}"></th>`).join("")}</tr>`:""}</thead>
+  <tbody>${l.map(x=>`<tr class="cl${x.fissato?" fis":""}" data-v="${esc(x.id)}">${puntina(x)}${col.map(k=>cellaLav(k,x)).join("")}</tr>`).join("")||`<tr><td class="empty" colspan="${col.length+1}">Nessun lavoro corrisponde al filtro.</td></tr>`}</tbody></table></div>`}
 function attivaTab(){
   $$("tr[data-v]").forEach(r=>r.onclick=()=>vai("lav",r.dataset.v));attivaStati();
+  $$("[data-pin]").forEach(b=>{const id=b.dataset.pin,vai=run(async()=>{await fissa(lav(id));$$("[data-pin]").find(x=>x.dataset.pin===id)?.focus({preventScroll:true})});b.onclick=e=>{e.stopPropagation();vai(e)}});
   $$("[data-t]").forEach(t=>{t.onmouseenter=()=>{const p=$("#tip"),r=t.getBoundingClientRect();p.textContent=lav(t.dataset.t).descrizione;p.hidden=false;
       p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+"px";p.style.top=(r.bottom+p.offsetHeight+6<innerHeight?r.bottom+4:Math.max(8,r.top-p.offsetHeight-4))+"px"};
     t.onmouseleave=()=>$("#tip").hidden=true});
@@ -264,9 +275,9 @@ function attivaTab(){
     t.ondrop=run(async e=>{e.preventDefault();const p=presa;presa=null;t.classList.remove("qui");if(p)await sposta(p,k)})})}
 // Ridisegna mentre si scrive, senza perdere il cursore.
 const scrivendo=(sel,f)=>e=>{f(e.target.value);const p=e.target.selectionStart;draw();const q=$(sel);q.focus();q.setSelectionRange(p,p)};
-// Le caselle vuote vanno sempre in fondo.
+// I lavori fissati vanno sempre in cima, le caselle vuote sempre in fondo.
 function ordina(l){const o=S.vista.ordina||"fine",v=COL[o][2]??COL[o][1],s=S.vista.decrescente?-1:1,cf=(a,b)=>typeof a==="number"&&typeof b==="number"?a-b:String(a).localeCompare(String(b),"it",{numeric:true});
-  return[...l].sort((a,b)=>{const x=v(a)||"",y=v(b)||"";return(x===""?1:0)-(y===""?1:0)||s*cf(x,y)||a.titolo.localeCompare(b.titolo,"it")})}
+  return[...l].sort((a,b)=>{const x=v(a)||"",y=v(b)||"";return!!b.fissato-!!a.fissato||(x===""?1:0)-(y===""?1:0)||s*cf(x,y)||a.titolo.localeCompare(b.titolo,"it")})}
 
 const P={
 lav(){
@@ -330,12 +341,12 @@ par(){
 
 function dettaglio(l){
   const c=cli(l.clienteId),note=[...l.note].reverse();
-  $("#main").innerHTML=`<div class="row top"><button id="ind">‹ Lavori</button><h2>${esc(l.titolo)}</h2><span class="sp"></span><button id="mod">Modifica</button><button class="del" id="del">Elimina</button></div>
+  $("#main").innerHTML=`<div class="row top"><button id="ind">‹ Lavori</button><h2>${esc(l.titolo)}</h2><span class="sp"></span><button id="fis" class="${l.fissato?"on":""}" aria-pressed="${!!l.fissato}">Fissa in alto</button><button id="mod">Modifica</button><button class="del" id="del">Elimina</button></div>
     <div class="box"><div class="row" style="gap:8px 22px">${selStato(l)}<span>Cliente: <button class="link" id="vc">${esc(c?.nome)}</button></span><span>Inizio: <b>${data(l.inizio)||"—"}</b></span><span class="${ritardo(l)?"late":""}">Fine prevista: <b>${data(l.fine)||"—"}</b>${ritardo(l)?" · in ritardo":""}</span>${l.chiuso?`<span>Chiuso il: <b>${data(l.chiuso)}</b></span>`:""}</div><div class="pre" style="margin-top:12px">${esc(l.descrizione)}</div></div>
     <div class="due"><div class="box"><div class="row"><h3>Note</h3><span class="mu">${note.length}</span><span class="sp"></span><button class="sm" id="nn">Aggiungi</button></div>${note.map(n=>`<div class="v" data-n="${esc(n.id)}"><div class="row"><small>${ora(n.quando)}${n.modificata?` · modificata ${ora(n.modificata)}`:""}</small><span class="sp"></span><button class="sm mod">Modifica</button><button class="sm del">Elimina</button></div><div class="pre">${esc(n.testo)}</div></div>`).join("")||`<p class="mu" style="margin:8px 0 0">Nessuna nota.</p>`}</div>
     <div>${collegamenti("Collegamenti del cliente",c?.collegamenti??[],{clienteId:l.clienteId})}${collegamenti("Collegamenti di questo lavoro",l.collegamenti,{lavoroId:l.id})}</div></div>`;
   attivaStati();attivaColl({c:[c?.collegamenti??[],{clienteId:l.clienteId}],l:[l.collegamenti,{lavoroId:l.id}]});
-  $("#ind").onclick=()=>vai("lav");$("#vc").onclick=()=>vai("cli",l.clienteId);$("#mod").onclick=run(()=>editLavoro(l));$("#nn").onclick=run(()=>editNota(l));
+  $("#ind").onclick=()=>vai("lav");$("#fis").onclick=run(()=>fissa(l));$("#vc").onclick=()=>vai("cli",l.clienteId);$("#mod").onclick=run(()=>editLavoro(l));$("#nn").onclick=run(()=>editNota(l));
   $("#del").onclick=run(async()=>{if(await chiedi(`Eliminare il lavoro “${l.titolo}” con le sue note e i suoi collegamenti?`,"Elimina"))await cmd("lavoro.elimina",{id:l.id},"Lavoro eliminato")});
   $$("[data-n]").forEach(r=>{const n=l.note.find(x=>x.id===r.dataset.n);$(".mod",r).onclick=run(()=>editNota(l,n));
     $(".del",r).onclick=run(async()=>{if(await chiedi("Eliminare questa nota?","Elimina"))await cmd("nota.elimina",{lavoroId:l.id,id:n.id},"Nota eliminata")})})}

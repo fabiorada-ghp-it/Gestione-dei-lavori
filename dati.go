@@ -46,8 +46,9 @@ type Lavoro struct {
 	ClienteID    string         `json:"clienteId"`
 	StatoID      string         `json:"statoId"`
 	Inizio       string         `json:"inizio,omitempty"`
-	Fine         string         `json:"fine,omitempty"`   // scadenza prevista
-	Chiuso       string         `json:"chiuso,omitempty"` // giorno in cui è entrato in uno stato conclusivo
+	Fine         string         `json:"fine,omitempty"`    // scadenza prevista
+	Chiuso       string         `json:"chiuso,omitempty"`  // giorno in cui è entrato in uno stato conclusivo
+	Fissato      bool           `json:"fissato,omitempty"` // sempre in cima agli elenchi
 	Note         []Nota         `json:"note"`
 	Collegamenti []Collegamento `json:"collegamenti"`
 }

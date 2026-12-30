@@ -4,6 +4,7 @@ Programma Windows (Go + WebView2) per gestire i lavori dei clienti.
 
 - **Lavori**: titolo, descrizione, cliente, stato, date di inizio e di fine prevista, diario di note con data e ora. Lo stato si cambia anche dall'elenco. I lavori non conclusi oltre la data di fine sono segnati in ritardo.
 - **Elenco**: clic sul titolo di una colonna per ordinare, trascinamento (o Alt+frecce) per spostarla, casella sotto il titolo per filtrarla. Ordine e posizione restano salvati sul PC.
+- **Puntina**: un clic sulla puntina a inizio riga (o su *Fissa in alto* nella scheda) tiene il lavoro in cima agli elenchi, qualunque sia l'ordinamento; un altro clic la toglie. I filtri valgono anche per i lavori fissati.
 - **Filtri**: per stato (solo questi / tutti tranne questi), cliente, testo e colonna; si salvano con un nome. Già pronti: *Attivi* (vista all'avvio) e *Chiusi*.
 - **Clienti**: note, collegamenti e lavori. I collegamenti del cliente compaiono in tutti i suoi lavori; ogni lavoro può averne altri.
 - **Collegamenti**: siti http/https, cartelle locali o di rete, con nota libera. Un clic li apre. Il percorso di un file mostra il file in Esplora file, senza eseguirlo.

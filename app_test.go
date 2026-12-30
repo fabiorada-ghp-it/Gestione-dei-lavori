@@ -211,12 +211,20 @@ func TestLavori(t *testing.T) {
 	if x := s.Lavori[0].Note[0]; x.Testo != "seconda" || x.Quando != n.Quando || x.Modificata == "" {
 		t.Fatalf("nota: %+v", x)
 	}
-	// Modificare il lavoro non tocca note e collegamenti.
+	if s = p.fai("lavoro.fissa", m{"id": l.ID, "fissato": true}); !s.Lavori[0].Fissato {
+		t.Fatal("lavoro non fissato")
+	}
+	_, err = p.cmd("lavoro.fissa", m{"id": "boh", "fissato": true})
+	errore(t, err, "non trovato")
+	// Modificare il lavoro non tocca note, collegamenti e puntina.
 	p.fai("collegamento.salva", m{"lavoroId": l.ID, "nome": "Doc", "indirizzo": "www.example.com"})
 	base["fine"] = ""
 	s = p.fai("lavoro.salva", base)
-	if x := s.Lavori[0]; len(x.Note) != 1 || len(x.Collegamenti) != 1 || x.Fine != "" {
+	if x := s.Lavori[0]; len(x.Note) != 1 || len(x.Collegamenti) != 1 || x.Fine != "" || !x.Fissato {
 		t.Fatalf("lavoro: %+v", x)
+	}
+	if s = p.fai("lavoro.fissa", m{"id": l.ID, "fissato": false}); s.Lavori[0].Fissato {
+		t.Fatal("puntina non tolta")
 	}
 	s = p.fai("lavoro.stato", m{"id": l.ID, "statoId": "chiuso"})
 	if s.Lavori[0].Chiuso != "2026-12-30" {

@@ -153,6 +153,15 @@ func (d *Dati) cambiaStato(id, stato, oggi string) error {
 	return nil
 }
 
+func (d *Dati) fissaLavoro(id string, fissato bool) error {
+	l := d.lavoro(id)
+	if l == nil {
+		return errLavoro
+	}
+	l.Fissato = fissato
+	return nil
+}
+
 func (d *Dati) salvaNota(lavoroID, id, t string, adesso time.Time) error {
 	l := d.lavoro(lavoroID)
 	if l == nil {

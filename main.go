@@ -276,6 +276,7 @@ func (a *App) modifica(d *Dati, cmd string, arg json.RawMessage) (file []string,
 	var in struct {
 		ID, ClienteID, LavoroID, StatoID, Verso, Testo string
 		Passo                                          int
+		Fissato                                        bool
 	}
 	leggi := func(v any) bool { err = json.Unmarshal(arg, v); return err == nil }
 	switch cmd {
@@ -315,6 +316,8 @@ func (a *App) modifica(d *Dati, cmd string, arg json.RawMessage) (file []string,
 		return []string{fLavori}, "", nil
 	case "lavoro.stato":
 		return []string{fLavori}, "", d.cambiaStato(in.ID, in.StatoID, a.oggi())
+	case "lavoro.fissa":
+		return []string{fLavori}, "", d.fissaLavoro(in.ID, in.Fissato)
 	case "nota.salva":
 		return []string{fLavori}, "", d.salvaNota(in.LavoroID, in.ID, in.Testo, a.adesso())
 	case "nota.elimina":
