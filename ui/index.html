@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8">
+<title>Gestione dei lavori</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--pan:#fff;--tx:#1c2733;--mu:#5a6675;--ln:#d8dfe8;--ac:#12588a;--acbg:#e2eef7;--btn:#12588a;--ko:#b3261e;--wa:#a04c00;--mg:#c4247f}
+:root.dark{color-scheme:dark;--bg:#12171e;--pan:#1b222c;--tx:#e8edf3;--mu:#a1adbb;--ln:#323d4b;--ac:#7fc0ec;--acbg:#1b3a52;--btn:#1f6da5;--ko:#ff8f86;--wa:#f9a75c;--mg:#f27bb9}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;display:grid;grid-template-columns:210px minmax(0,1fr);background:var(--bg);color:var(--tx);font:14px/1.45 "Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--pan);border:1px solid var(--ln);border-radius:5px;padding:6px 8px}
+textarea{resize:vertical}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button{background:var(--pan);border:1px solid var(--ln);border-radius:5px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--btn);border-color:transparent;color:#fff;font-weight:600}
+button.pri:hover{filter:brightness(1.12)}
+button.del{color:var(--ko)}
+button.sm{padding:3px 9px;font-size:13px}
+button.on{border-color:var(--ac);color:var(--ac);background:var(--acbg);font-weight:600}
+button.link{border:0;background:none;padding:0;color:var(--ac);text-align:left;overflow-wrap:anywhere}
+button.link:hover{text-decoration:underline}
+nav{border-right:1px solid var(--ln);background:var(--pan);padding:16px 12px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+nav .logo{display:block;width:92px;margin:0 auto}
+.logo{background:#fff;border-radius:14px;padding:4px}
+nav h1{font-size:16px;margin:4px 0 12px;color:var(--ac);text-align:center}
+nav button{text-align:left;border-color:transparent;padding:10px 12px}
+nav button[aria-current=page]{background:var(--acbg);color:var(--ac);font-weight:600;box-shadow:inset 4px 0 var(--mg)}
+#tema{margin-top:auto;border-color:var(--ln)}
+#esci{border-color:var(--ln)}
+main{min-width:0;height:100vh;overflow:auto;padding:20px 24px 40px}
+h2{margin:0;font-size:20px;overflow-wrap:anywhere}
+h3{font-size:15px;margin:0}
+.mu{color:var(--mu)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row.top{margin-bottom:12px}
+.sp{flex:1}
+.box{border:1px solid var(--ln);border-radius:8px;background:var(--pan);padding:14px 16px;margin-bottom:12px}
+label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mu)}
+label input,label select,label textarea{color:var(--tx);font-size:14px;width:100%}
+label.ck{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--tx)}
+label.ck input{width:auto}
+input[type=checkbox]{accent-color:var(--btn)}
+input[type=color]{width:52px;height:34px;padding:2px;cursor:pointer}
+.dot{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--c);flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 12px}
+select.st{border-left:6px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--pan));font-weight:600}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln)}
+th{font-size:12px;color:var(--mu)}
+td{overflow-wrap:anywhere}
+td.d{white-space:nowrap}
+tbody tr.cl{cursor:pointer}
+tbody tr.cl:hover{background:var(--acbg)}
+tbody tr:last-child td{border-bottom:0}
+th button{border:0;background:none;padding:2px 0;font-weight:600;color:inherit;white-space:nowrap}
+th button:hover{color:var(--ac)}
+th[aria-sort] button{color:var(--ac)}
+th[draggable]{cursor:grab}
+th.qui{box-shadow:inset 3px 0 var(--mg)}
+tr.fil th{padding:0 6px 8px 10px}
+tr.fil input{width:100%;min-width:64px;padding:4px 6px;font-weight:400;color:var(--tx)}
+td.breve{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mu)}
+#tip{position:fixed;z-index:8;max-width:min(560px,60vw);max-height:80vh;overflow:hidden;pointer-events:none;background:var(--pan);color:var(--tx);border:1px solid var(--ac);border-radius:8px;padding:10px 14px;box-shadow:0 6px 24px #0005}
+.combo{position:relative}
+.combo [role=listbox]{position:absolute;left:0;right:0;top:100%;z-index:2;max-height:190px;overflow:auto;background:var(--pan);border:1px solid var(--ac);border-radius:5px;color:var(--tx);font-size:14px}
+.combo [role=option]{padding:6px 10px;cursor:pointer;overflow-wrap:anywhere}
+.combo [aria-selected=true]{background:var(--acbg);color:var(--ac)}
+.empty{padding:36px 20px;text-align:center;color:var(--mu)}
+.late{color:var(--ko);font-weight:600}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.due{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:1000px){.due{grid-template-columns:minmax(0,1fr)}}
+.v{padding:10px 0;border-top:1px solid var(--ln)}
+.v .pre{margin-top:4px}
+.v small{color:var(--mu)}
+.warn{border:1px solid var(--wa);border-radius:6px;padding:8px 12px;margin-bottom:12px}
+.par{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;max-width:760px;margin:10px 0}
+#msg{position:fixed;left:228px;bottom:18px;max-width:640px;background:var(--tx);color:var(--bg);padding:10px 14px;border-radius:6px;overflow-wrap:anywhere;z-index:9}
+#msg.err{background:#b3261e;color:#fff}
+dialog{border:1px solid var(--ln);border-radius:10px;background:var(--pan);color:var(--tx);width:min(680px,92vw);max-height:90vh;padding:20px}
+dialog.sm{width:min(460px,92vw)}
+dialog::backdrop{background:#0007}
+form{display:grid;gap:12px}
+form p{margin:0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.fuori{display:grid;grid-template-columns:1fr}
+body.fuori nav,body.fuori main{display:none}
+body.fuori #msg{left:18px}
+#login{display:none}
+body.fuori #login{display:grid;place-items:center;height:100vh;overflow:auto;padding:20px}
+#login .box{width:min(400px,92vw);padding:26px;border-top:4px solid;border-image:linear-gradient(90deg,#b565a7,#12588a,#dd2a8a,#f7a02c) 1}
+#login .logo{display:block;width:130px;margin:0 auto}
+#login h1{font-size:21px;margin:4px 0 14px;text-align:center;color:var(--ac)}
+</style>
+<script>
+// Tema: "light", "dark" o vuoto (segue Windows). Applicato prima di disegnare la pagina.
+const osDark=matchMedia("(prefers-color-scheme:dark)");
+function applyTheme(t){const h=document.documentElement;if(t!=null)h.dataset.theme=t;h.classList.toggle("dark",h.dataset.theme==="dark"||!h.dataset.theme&&osDark.matches)}
+osDark.onchange=()=>applyTheme();applyTheme();
+</script>
+</head>
+<body class="fuori">
+<nav aria-label="Menu">
+  <img class="logo" src="{{LOGO}}" alt="">
+  <h1>Gestione dei lavori</h1>
+  <button data-p="lav">Lavori</button>
+  <button data-p="cli">Clienti</button>
+  <button data-p="sta">Stati</button>
+  <button data-p="par">Parametri</button>
+  <button id="tema" type="button"></button>
+  <button id="esci" type="button">Esci</button>
+</nav>
+<main id="main"></main>
+<div id="login"></div>
+<div id="tip" class="pre" hidden></div>
+<div id="msg" role="alert" hidden></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const LOGO=$("nav img").src;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const wait=new Map();let seq=0;
+window.__reply=([id,v,err])=>{const p=wait.get(id);wait.delete(id);if(p)err?p[1](new Error(err)):p[0](v)};
+const send=(cmd,arg={})=>new Promise((a,b)=>{const id=++seq;wait.set(id,[a,b]);window.__send(id,cmd,JSON.stringify(arg))});
+
+const vuoto=()=>({escludi:false,stati:[],clienteId:"",testo:"",colonne:{}});
+let S,cercaCli="",page="lav",aperto="",F=null,msgT; // aperto: id del lavoro o cliente mostrato; F: filtro in uso
+function msg(t,err){if(err&&t.includes("\n"))return avviso(t);const m=$("#msg");t=t.charAt(0).toUpperCase()+t.slice(1);m.textContent=t;m.className=err?"err":"";m.hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>m.hidden=true,err?9000:3500)}
+// Ogni azione dell'utente passa da qui: gli errori diventano un messaggio.
+const run=f=>async e=>{try{await f(e)}catch(x){msg(x.message,true)}};
+async function cmd(c,arg,ok){S=norm(await send(c,arg));draw();if(ok)msg(ok);return true}
+function norm(s){for(const k of["clienti","lavori","stati","filtri"])s[k]??=[];
+  for(const c of s.clienti)c.collegamenti??=[];for(const l of s.lavori){l.collegamenti??=[];l.note??=[]}for(const f of s.filtri){f.stati??=[];f.clienteId??="";f.testo??="";f.colonne??={}}
+  s.vista.colonne=[...(s.vista.colonne??[]),...Object.keys(COL).filter(k=>!s.vista.colonne?.includes(k))];
+  s.clienti.sort((a,b)=>a.nome.localeCompare(b.nome,"it"));return s}
+
+const data=s=>s?new Date(s+"T00:00:00Z").toLocaleDateString("it-IT",{timeZone:"UTC",day:"2-digit",month:"2-digit",year:"numeric"}):"";
+const ora=s=>new Date(s).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const cli=id=>S.clienti.find(c=>c.id===id),lav=id=>S.lavori.find(l=>l.id===id),sta=id=>S.stati.find(s=>s.id===id);
+// Confronto "contiene", senza badare a maiuscole e accenti.
+const piatto=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const contiene=(s,t)=>piatto(s).includes(piatto(t).trim());
+// Colonne dell'elenco: titolo, testo per il filtro, valore per l'ordinamento.
+const COL={titolo:["Lavoro",l=>l.titolo],descrizione:["Descrizione",l=>l.descrizione],cliente:["Cliente",l=>cli(l.clienteId)?.nome],stato:["Stato",l=>sta(l.statoId)?.nome],
+  inizio:["Inizio",l=>data(l.inizio),l=>l.inizio],fine:["Fine prevista",l=>data(l.fine),l=>l.fine],note:["Note",l=>l.note.map(n=>n.testo).join("\n"),l=>l.note.length||""]};
+const tinta=s=>`style="--c:${esc(s?.colore??"#8a8f98")}"`;
+const opt=(v,t,s)=>`<option value="${esc(v)}"${v===s?" selected":""}>${esc(t)}</option>`;
+const ritardo=l=>l.fine&&l.fine<S.oggi&&!sta(l.statoId)?.concluso;
+const selStato=l=>`<select class="st" data-l="${esc(l.id)}" aria-label="Stato" ${tinta(sta(l.statoId))}>${S.stati.map(s=>opt(s.id,s.nome,l.statoId)).join("")}</select>`;
+const attivaStati=()=>$$("select.st").forEach(e=>{e.onclick=x=>x.stopPropagation();e.onchange=run(async()=>{try{await cmd("lavoro.stato",{id:e.dataset.l,statoId:e.value},"Stato aggiornato")}catch(x){draw();throw x}})});
+const passa=(l,f)=>(!f.stati.length||f.stati.includes(l.statoId)!==f.escludi)&&(!f.clienteId||l.clienteId===f.clienteId)&&trovaTesto(l,f.testo)&&Object.entries(f.colonne).every(([k,t])=>contiene(COL[k][1](l),t));
+const trovaTesto=(l,t)=>{const s=[l.titolo,l.descrizione,cli(l.clienteId)?.nome,...l.note.map(n=>n.testo)].join("\n");return piatto(t).split(/\s+/).every(p=>contiene(s,p))};
+const uguali=(a,b)=>a.clienteId===b.clienteId&&a.testo.trim()===b.testo.trim()&&a.stati.length===b.stati.length&&(!a.stati.length||a.escludi===b.escludi)&&a.stati.every(s=>b.stati.includes(s))&&Object.keys(COL).every(k=>(a.colonne[k]??"").trim()===(b.colonne[k]??"").trim());
+const vai=(p,id="")=>{page=p;aperto=id;draw();$("#main").scrollTop=0};
+
+// Finestra di dialogo: restituisce i dati del modulo, oppure null se annullata.
+function dialogo(html,{small,setup,ok="Salva",leggi}={}){return new Promise(res=>{
+  const d=$("#dlg");d.className=small?"sm":"";
+  d.innerHTML=`<form>${html}<div class="row"><span class="ex row"></span><span class="sp"></span><button type="button" class="no">Annulla</button><button class="pri">${esc(ok)}</button></div></form>`;
+  let val=null;const fine=v=>{val=v;d.close()};
+  d.onclose=()=>res(val);
+  $(".no",d).onclick=()=>fine(null);
+  $("form",d).onsubmit=e=>{e.preventDefault();const b=$(".pri",d);if(b.disabled)return;b.disabled=true;
+    run(async()=>{try{const v=Object.fromEntries(new FormData(e.target));fine(leggi?await leggi(v,d):v)}catch(x){errDlg(d,x.message)}finally{b.disabled=false}})()};
+  setup?.(d,fine);d.showModal()})}
+// Il messaggio in basso resterebbe sotto la finestra: l'errore si mostra dentro.
+function errDlg(d,t){let e=$(".late.er",d);if(!e){e=document.createElement("p");e.className="late er";e.setAttribute("role","alert");$("form",d).lastElementChild.before(e)}e.textContent=t.charAt(0).toUpperCase()+t.slice(1)}
+const chiedi=(t,ok)=>dialogo(`<p>${esc(t)}</p>`,{small:true,ok,leggi:()=>true});
+
+// Errori con istruzioni: restano aperti finché non si chiudono, con i siti cliccabili.
+function avviso(t){$("#msg").hidden=true;dialogo(`<div class="pre">${esc(t).replace(/https:\/\/[\w./-]*\w/g,u=>`<button type="button" class="link" data-u="${u}">${u}</button>`)}</div>`,{ok:"Chiudi",leggi:()=>true,setup(d){$(".no",d).remove();
+  $$("[data-u]",d).forEach(b=>b.onclick=()=>send("apri",b.dataset.u).catch(x=>errDlg(d,x.message)))}})}
+
+const esporta=()=>dialogo(`<h2>Esporta parametri</h2><p>Il file contiene accesso, casella email con la sua password, cartella dei dati, tema e colonne. Non contiene i lavori.</p><p class="mu">Scegli una password per proteggerlo: servirà per importarlo e non si può recuperare.</p><label>Password del file (almeno 8 caratteri)<input name="password" type="password" required minlength="8" autocomplete="new-password"></label><label>Ripeti password<input name="ripeti" type="password" required autocomplete="new-password"></label>`,
+  {small:true,ok:"Scegli dove salvare…",leggi:async v=>{if(v.password!==v.ripeti)throw new Error("Le due password sono diverse");const r=await send("param.esporta",{password:v.password});if(r.file)msg("Parametri esportati in "+r.file);return true}});
+// Restituisce l'esito, oppure null se annullata.
+const importa=()=>dialogo(`<h2>Importa parametri</h2><p>${S?"Utente, password, casella email e preferenze attuali verranno sostituiti con quelli del file. I lavori non cambiano.":"Ritrovi utente, password, casella email e preferenze salvati dall’altro PC."}</p><label>Password del file<input name="password" type="password" required autocomplete="off"></label>`,
+  {small:true,ok:"Scegli il file…",leggi:async v=>{const r=await send("param.importa",v);return r.file?r:null}});
+
+const editCliente=c=>dialogo(`<h2>${c?"Modifica cliente":"Nuovo cliente"}</h2><label>Nome<input name="nome" required maxlength="120" value="${esc(c?.nome)}"></label><label>Note<textarea name="note" rows="5" maxlength="20000">${esc(c?.note)}</textarea></label>`,
+  {leggi:v=>cmd("cliente.salva",{...v,id:c?.id??""},"Cliente salvato")});
+
+// Casella del cliente: mostra quelli che contengono il testo scritto.
+function combo(d){const q=$("#cc",d),id=$("[name=clienteId]",d),el=$("#cl",d);let l=[],i=0;
+  const chiudi=()=>{el.hidden=true;q.setAttribute("aria-expanded","false")};
+  const scegli=c=>{q.value=c.nome;id.value=c.id;chiudi()};
+  const mostra=t=>{l=S.clienti.filter(c=>contiene(c.nome,t));i=Math.max(0,l.findIndex(c=>c.id===id.value));disegna()};
+  const disegna=()=>{el.innerHTML=l.map((c,n)=>`<div role="option" aria-selected="${n===i}">${esc(c.nome)}</div>`).join("")||`<div class="mu" style="padding:6px 10px">Nessun cliente trovato</div>`;
+    el.hidden=false;q.setAttribute("aria-expanded","true");el.children[i]?.scrollIntoView({block:"nearest"})};
+  q.onfocus=()=>q.select();q.onclick=()=>{if(el.hidden)mostra(id.value?"":q.value)};
+  q.oninput=()=>{id.value=S.clienti.find(c=>piatto(c.nome)===piatto(q.value).trim())?.id??"";mostra(q.value)};
+  q.onblur=chiudi;
+  q.onkeydown=e=>{const aperta=!el.hidden;
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(!aperta)return mostra(id.value?"":q.value);if(l.length){i=(i+(e.key==="ArrowDown"?1:l.length-1))%l.length;disegna()}}
+    else if(e.key==="Enter"&&aperta){e.preventDefault();if(l[i])scegli(l[i])}
+    else if(e.key==="Tab"&&aperta&&!id.value&&l.length===1)scegli(l[0]);
+    else if(e.key==="Escape"&&aperta){e.preventDefault();chiudi()}};
+  // mousedown: prima che la casella perda il fuoco.
+  el.onmousedown=e=>{e.preventDefault();const n=[...el.children].indexOf(e.target.closest("[role=option]"));if(l[n])scegli(l[n])};
+  el.onclick=e=>e.preventDefault()}
+
+async function editLavoro(l,clienteId=""){
+  if(!S.clienti.length){if(await chiedi("Ogni lavoro appartiene a un cliente: inserisci prima il cliente.","Nuovo cliente"))if(await editCliente())return editLavoro(null,S.clienti[0]?.id);return}
+  return dialogo(`<h2>${l?"Modifica lavoro":"Nuovo lavoro"}</h2><label>Titolo<input name="titolo" required maxlength="200" value="${esc(l?.titolo)}"></label>
+    <label>Descrizione<textarea name="descrizione" required rows="6" maxlength="20000">${esc(l?.descrizione)}</textarea></label>
+    <div class="g2"><label class="combo">Cliente<input id="cc" role="combobox" aria-expanded="false" aria-controls="cl" autocomplete="off" required placeholder="Scrivi per cercare…" value="${esc(cli(l?.clienteId??clienteId)?.nome)}"><input type="hidden" name="clienteId" value="${esc(l?.clienteId??clienteId)}"><div id="cl" role="listbox" hidden></div></label>
+    <label>Stato<select name="statoId">${S.stati.map(s=>opt(s.id,s.nome,l?.statoId)).join("")}</select></label>
+    <label>Data di inizio<input type="date" name="inizio" value="${esc(l?.inizio)}"></label><label>Data di fine prevista<input type="date" name="fine" value="${esc(l?.fine)}"></label></div>`,
+    {setup:combo,leggi:async v=>{if(!v.clienteId)throw new Error("Scegli il cliente dall’elenco");S=norm(await send("lavoro.salva",{...v,id:l?.id??""}));vai("lav",S.nuovo);msg("Lavoro salvato");return true}})}
+
+const editNota=(l,n)=>dialogo(`<h2>${n?"Modifica nota":"Nuova nota"}</h2><label>Testo<textarea name="testo" required rows="9" maxlength="20000">${esc(n?.testo)}</textarea></label>`,
+  {leggi:v=>cmd("nota.salva",{...v,lavoroId:l.id,id:n?.id??""},"Nota salvata")});
+
+// di: {clienteId} oppure {lavoroId}
+const editColl=(di,c)=>dialogo(`<h2>${c?"Modifica collegamento":"Nuovo collegamento"}</h2><label>Nome<input name="nome" required maxlength="120" placeholder="es. Portale gestionale" value="${esc(c?.nome)}"></label>
+  <label>Sito o cartella<input name="indirizzo" required maxlength="2000" placeholder="https://…   C:\\…   \\\\server\\…" value="${esc(c?.indirizzo)}"></label><div><button type="button" class="sm" id="sf">Sfoglia cartelle…</button></div>
+  <label>Nota<textarea name="nota" rows="4" maxlength="5000">${esc(c?.nota)}</textarea></label>`,
+  {setup(d){$("#sf",d).onclick=async()=>{try{const p=await send("sfoglia");if(p)$("[name=indirizzo]",d).value=p}catch(x){errDlg(d,x.message)}}},
+   leggi:v=>cmd("collegamento.salva",{...v,...di,id:c?.id??""},"Collegamento salvato")});
+
+function collegamenti(tit,l,di){const k=di.lavoroId?"l":"c";
+  return`<div class="box"><div class="row"><h3>${esc(tit)}</h3><span class="sp"></span><button class="sm" data-cn="${k}">Aggiungi</button></div>
+  ${l.map(c=>`<div class="v"><div class="row"><b>${esc(c.nome)}</b><span class="sp"></span><button class="sm" data-cm="${k}" data-id="${esc(c.id)}">Modifica</button><button class="sm del" data-cx="${k}" data-id="${esc(c.id)}">Elimina</button></div><button class="link" data-apri="${esc(c.indirizzo)}">${esc(c.indirizzo)}</button>${c.nota?`<div class="pre mu">${esc(c.nota)}</div>`:""}</div>`).join("")||`<p class="mu" style="margin:8px 0 0">Nessun collegamento.</p>`}</div>`}
+function attivaColl(gruppi){ // gruppi: {c:[elenco,di], l:[elenco,di]}
+  $$("[data-apri]").forEach(b=>b.onclick=run(()=>send("apri",b.dataset.apri)));
+  const t=(b,k)=>{const[l,di]=gruppi[b.dataset[k]];return[di,l.find(c=>c.id===b.dataset.id)]};
+  $$("[data-cn]").forEach(b=>b.onclick=run(()=>editColl(t(b,"cn")[0])));
+  $$("[data-cm]").forEach(b=>b.onclick=run(()=>editColl(...t(b,"cm"))));
+  $$("[data-cx]").forEach(b=>b.onclick=run(async()=>{const[di,c]=t(b,"cx");if(await chiedi(`Eliminare il collegamento “${c.nome}”?`,"Elimina"))await cmd("collegamento.elimina",{...di,id:c.id},"Collegamento eliminato")}))}
+
+function cellaLav(k,x){switch(k){
+  case"titolo":return`<td><button class="link"><b>${esc(x.titolo)}</b></button></td>`;
+  case"descrizione":return`<td class="breve" data-t="${esc(x.id)}">${esc(x.descrizione.slice(0,120))}</td>`;
+  case"cliente":return`<td>${esc(cli(x.clienteId)?.nome)}</td>`;
+  case"stato":return`<td>${selStato(x)}</td>`;
+  case"inizio":return`<td class="d">${data(x.inizio)}</td>`;
+  case"fine":return`<td class="d${ritardo(x)?" late":""}">${data(x.fine)}${ritardo(x)?" · in ritardo":""}</td>`;
+  default:return`<td class="mu">${x.note.length||""}</td>`}}
+// filtri: mostra le caselle di ricerca sotto i titoli (solo nell'elenco generale).
+function tabella(l,{cliente=true,filtri=false}={}){const col=S.vista.colonne.filter(k=>cliente||k!=="cliente"),o=S.vista.ordina||"fine",giu=S.vista.decrescente;
+  return`<div class="box" style="padding:4px 6px;overflow-x:auto"><table><thead><tr>${col.map(k=>`<th draggable="true" data-k="${k}"${k===o?` aria-sort="${giu?"descending":"ascending"}"`:""}><button title="Clic: ordina. Trascina (o Alt+frecce): sposta la colonna">${COL[k][0]}${k===o?giu?" ▼":" ▲":""}</button></th>`).join("")}</tr>
+  ${filtri?`<tr class="fil">${col.map(k=>`<th><input type="search" data-cf="${k}" placeholder="Filtra" aria-label="Filtra ${COL[k][0]}" maxlength="200" value="${esc(F.colonne[k])}"></th>`).join("")}</tr>`:""}</thead>
+  <tbody>${l.map(x=>`<tr class="cl" data-v="${esc(x.id)}">${col.map(k=>cellaLav(k,x)).join("")}</tr>`).join("")||`<tr><td class="empty" colspan="${col.length}">Nessun lavoro corrisponde al filtro.</td></tr>`}</tbody></table></div>`}
+function attivaTab(){
+  $$("tr[data-v]").forEach(r=>r.onclick=()=>vai("lav",r.dataset.v));attivaStati();
+  $$("[data-t]").forEach(t=>{t.onmouseenter=()=>{const p=$("#tip"),r=t.getBoundingClientRect();p.textContent=lav(t.dataset.t).descrizione;p.hidden=false;
+      p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+"px";p.style.top=(r.bottom+p.offsetHeight+6<innerHeight?r.bottom+4:Math.max(8,r.top-p.offsetHeight-4))+"px"};
+    t.onmouseleave=()=>$("#tip").hidden=true});
+  const v=S.vista,salva=x=>cmd("param.vista",{...v,...x});
+  const sposta=(k,su)=>{if(k===su)return;const c=[...v.colonne],da=c.indexOf(k),a=c.indexOf(su);c.splice(da,1);c.splice(a,0,k);return salva({colonne:c})};
+  let presa=null;
+  $$("th[data-k]").forEach((t,n,tutti)=>{const k=t.dataset.k,b=$("button",t);
+    b.onclick=run(()=>salva({ordina:k,decrescente:(v.ordina||"fine")===k&&!v.decrescente}));
+    b.onkeydown=run(async e=>{const d=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(!e.altKey||!d)return;e.preventDefault();const su=tutti[n+d]?.dataset.k;if(su){await sposta(k,su);$(`th[data-k=${k}] button`)?.focus()}});
+    t.ondragstart=e=>{presa=k;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",k)};
+    t.ondragover=e=>{if(presa){e.preventDefault();t.classList.toggle("qui",presa!==k)}};
+    t.ondragleave=()=>t.classList.remove("qui");
+    t.ondragend=()=>{presa=null;$$("th.qui").forEach(x=>x.classList.remove("qui"))};
+    t.ondrop=run(async e=>{e.preventDefault();const p=presa;presa=null;t.classList.remove("qui");if(p)await sposta(p,k)})})}
+// Ridisegna mentre si scrive, senza perdere il cursore.
+const scrivendo=(sel,f)=>e=>{f(e.target.value);const p=e.target.selectionStart;draw();const q=$(sel);q.focus();q.setSelectionRange(p,p)};
+// Le caselle vuote vanno sempre in fondo.
+function ordina(l){const o=S.vista.ordina||"fine",v=COL[o][2]??COL[o][1],s=S.vista.decrescente?-1:1,cf=(a,b)=>typeof a==="number"&&typeof b==="number"?a-b:String(a).localeCompare(String(b),"it",{numeric:true});
+  return[...l].sort((a,b)=>{const x=v(a)||"",y=v(b)||"";return(x===""?1:0)-(y===""?1:0)||s*cf(x,y)||a.titolo.localeCompare(b.titolo,"it")})}
+
+const P={
+lav(){
+  if(aperto){const l=lav(aperto);if(l)return dettaglio(l);aperto=""}
+  const att=S.filtri.find(f=>uguali(f,F)),tutti=uguali(F,vuoto());
+  $("#main").innerHTML=`<div class="row top"><h2>Lavori</h2><span class="mu" id="n"></span><span class="sp"></span><button class="pri" id="new">Nuovo lavoro</button></div>
+    <div class="row top" aria-label="Filtri salvati"><button class="chip${tutti?" on":""}" id="tut">Tutti</button>${S.filtri.map(f=>`<button class="chip${f===att?" on":""}" data-f="${esc(f.id)}">${esc(f.nome)}</button>`).join("")}<span class="sp"></span>${att?`<button class="del sm" id="fx">Elimina filtro “${esc(att.nome)}”</button>`:tutti?"":`<button class="sm" id="fs">Salva filtro</button>`}</div>
+    <div class="box"><div class="row"><input id="q" type="search" placeholder="Cerca in titolo, descrizione, note" aria-label="Cerca" size="34" value="${esc(F.testo)}"><select id="fc" aria-label="Cliente">${opt("","Tutti i clienti",F.clienteId)}${S.clienti.map(c=>opt(c.id,c.nome,F.clienteId)).join("")}</select></div>
+    <div class="row" style="margin-top:10px"><select id="fe" aria-label="Tipo di filtro sugli stati">${opt("","Solo questi stati",F.escludi?"1":"")}${opt("1","Tutti tranne questi stati",F.escludi?"1":"")}</select>${S.stati.map(s=>`<button class="chip${F.stati.includes(s.id)?" on":""}" data-s="${esc(s.id)}" aria-pressed="${F.stati.includes(s.id)}" ${tinta(s)}><i class="dot"></i>${esc(s.nome)}</button>`).join("")}</div></div><div id="el"></div>`;
+  const l=ordina(S.lavori.filter(x=>passa(x,F)));
+  $("#n").textContent=`${l.length} di ${S.lavori.length}`;
+  $("#el").innerHTML=S.lavori.length?tabella(l,{filtri:true}):`<div class="box empty">Non ci sono ancora lavori. Inizia con “Nuovo lavoro”.</div>`;
+  $$("[data-cf]").forEach(q=>q.oninput=scrivendo(`[data-cf=${q.dataset.cf}]`,t=>{if(t)F.colonne[q.dataset.cf]=t;else delete F.colonne[q.dataset.cf]}));
+  attivaTab();
+  $("#new").onclick=run(()=>editLavoro(null,F.clienteId));
+  $("#tut").onclick=()=>{F=vuoto();draw()};
+  $$("[data-f]").forEach(b=>b.onclick=()=>{F=structuredClone(S.filtri.find(f=>f.id===b.dataset.f));draw()});
+  $("#q").oninput=scrivendo("#q",t=>F.testo=t);
+  $("#fc").onchange=e=>{F.clienteId=e.target.value;draw()};
+  $("#fe").onchange=e=>{F.escludi=!!e.target.value;draw()};
+  $$("[data-s]").forEach(b=>b.onclick=()=>{const s=b.dataset.s;F.stati=F.stati.includes(s)?F.stati.filter(x=>x!==s):[...F.stati,s];draw()});
+  if($("#fs"))$("#fs").onclick=run(()=>dialogo(`<h2>Salva filtro</h2><label>Nome<input name="nome" required maxlength="40"></label><p class="mu">Se esiste già un filtro con questo nome, viene sostituito.</p>`,{small:true,leggi:v=>cmd("filtro.salva",{...F,id:"",nome:v.nome},"Filtro salvato")}));
+  if($("#fx"))$("#fx").onclick=run(async()=>{if(await chiedi(`Eliminare il filtro “${att.nome}”? I lavori non cambiano.`,"Elimina"))await cmd("filtro.elimina",{id:att.id},"Filtro eliminato")})},
+
+cli(){
+  const c=aperto&&cli(aperto);
+  if(c){const l=ordina(S.lavori.filter(x=>x.clienteId===c.id));
+    $("#main").innerHTML=`<div class="row top"><button id="ind">‹ Clienti</button><h2>${esc(c.nome)}</h2><span class="sp"></span><button id="mod">Modifica</button><button class="del" id="del">Elimina</button></div>
+      ${c.note?`<div class="box pre">${esc(c.note)}</div>`:""}${collegamenti("Collegamenti",c.collegamenti,{clienteId:c.id})}
+      <div class="row top" style="margin-top:18px"><h3>Lavori</h3><span class="mu">${l.length}</span><span class="sp"></span><button class="pri" id="new">Nuovo lavoro</button></div>${l.length?tabella(l,{cliente:false}):`<div class="box empty">Nessun lavoro per questo cliente.</div>`}`;
+    attivaTab();attivaColl({c:[c.collegamenti,{clienteId:c.id}]});
+    $("#ind").onclick=()=>vai("cli");$("#mod").onclick=run(()=>editCliente(c));$("#new").onclick=run(()=>editLavoro(null,c.id));
+    $("#del").onclick=run(async()=>{if(await chiedi(`Eliminare il cliente “${c.nome}” e i suoi collegamenti?`,"Elimina"))await cmd("cliente.elimina",{id:c.id},"Cliente eliminato")});return}
+  aperto="";const vis=S.clienti.filter(c=>contiene(c.nome,cercaCli));
+  $("#main").innerHTML=`<div class="row top"><h2>Clienti</h2><span class="mu">${vis.length} di ${S.clienti.length}</span><span class="sp"></span><button class="pri" id="new">Nuovo cliente</button></div>${S.clienti.length?`<div class="row top"><input id="qc" type="search" placeholder="Cerca cliente" aria-label="Cerca cliente" size="34" value="${esc(cercaCli)}"></div>`:""}${vis.length?`<div class="box" style="padding:4px 6px"><table><thead><tr><th>Cliente</th><th>Lavori aperti</th><th>Lavori totali</th><th>Collegamenti</th></tr></thead><tbody>${vis.map(c=>{const l=S.lavori.filter(x=>x.clienteId===c.id);return`<tr class="cl" data-c="${esc(c.id)}"><td><button class="link"><b>${esc(c.nome)}</b></button></td><td>${l.filter(x=>!sta(x.statoId)?.concluso).length}</td><td>${l.length}</td><td>${c.collegamenti.length}</td></tr>`}).join("")}</tbody></table></div>`:`<div class="box empty">${S.clienti.length?"Nessun cliente trovato.":"Non ci sono ancora clienti."}</div>`}`;
+  if($("#qc"))$("#qc").oninput=scrivendo("#qc",t=>cercaCli=t);
+  $("#new").onclick=run(()=>editCliente());$$("tr[data-c]").forEach(r=>r.onclick=()=>vai("cli",r.dataset.c))},
+
+sta(){
+  const uso=id=>S.lavori.filter(l=>l.statoId===id).length;
+  $("#main").innerHTML=`<div class="row top"><h2>Stati</h2><span class="sp"></span><button class="pri" id="new">Nuovo stato</button></div><div class="box" style="padding:4px 6px"><table><thead><tr><th>Stato</th><th>Lavori</th><th>Lavoro concluso</th><th></th></tr></thead><tbody>${S.stati.map((s,i)=>`<tr data-id="${esc(s.id)}"><td><span class="row"><i class="dot" ${tinta(s)}></i><b>${esc(s.nome)}</b></span></td><td>${uso(s.id)}</td><td>${s.concluso?"Sì":""}</td><td><div class="row" style="justify-content:flex-end"><button class="sm su" aria-label="Sposta su"${i?"":" disabled"}>↑</button><button class="sm giu" aria-label="Sposta giù"${i<S.stati.length-1?"":" disabled"}>↓</button><button class="sm mod">Modifica</button><button class="sm del">Elimina</button></div></td></tr>`).join("")}</tbody></table></div>`;
+  const edit=s=>dialogo(`<h2>${s?"Modifica stato":"Nuovo stato"}</h2><label>Nome<input name="nome" required maxlength="40" value="${esc(s?.nome)}"></label><label>Colore<input type="color" name="colore" value="${esc(s?.colore??"#c4247f")}"></label><label class="ck"><input type="checkbox" name="concluso"${s?.concluso?" checked":""}> In questo stato il lavoro è concluso</label><p class="mu">I lavori conclusi non risultano mai in ritardo e registrano la data di chiusura.</p>`,{small:true,leggi:v=>cmd("stato.salva",{...v,concluso:!!v.concluso,id:s?.id??""},"Stato salvato")});
+  $("#new").onclick=run(()=>edit());
+  $$("tr[data-id]").forEach(r=>{const s=sta(r.dataset.id),n=uso(s.id);
+    $(".su",r).onclick=run(()=>cmd("stato.sposta",{id:s.id,passo:-1}));$(".giu",r).onclick=run(()=>cmd("stato.sposta",{id:s.id,passo:1}));$(".mod",r).onclick=run(()=>edit(s));
+    $(".del",r).onclick=run(()=>dialogo(`<p>Eliminare lo stato “${esc(s.nome)}”?</p>${n?`<label>Sposta i suoi lavori (${n}) in<select name="verso">${S.stati.filter(x=>x!==s).map(x=>opt(x.id,x.nome)).join("")}</select></label>`:""}`,{small:true,ok:"Elimina",leggi:async v=>{await cmd("stato.elimina",{id:s.id,verso:v.verso??""},"Stato eliminato");F.stati=F.stati.filter(x=>x!==s.id);return true}}))})},
+
+par(){
+  $("#main").innerHTML=`<div class="row top"><h2>Parametri</h2></div>
+    <form class="box" id="fa"><h3>Accesso</h3><div class="par"><label>Utente<input name="utente" required maxlength="60" value="${esc(S.utente)}"></label><label>Email per il recupero<input name="email" type="email" required value="${esc(S.email)}"></label><label>Nuova password (vuota = invariata)<input name="nuova" type="password" minlength="8" autocomplete="new-password"></label><label>Ripeti nuova password<input name="ripeti" type="password" autocomplete="new-password"></label><label>Password attuale<input name="password" type="password" required autocomplete="current-password"></label></div><div><button class="pri">Salva accesso</button></div></form>
+    <form class="box" id="fp"><h3>Invio email per la password dimenticata</h3>${S.postaPronta?"":`<p class="late">Non configurato: senza questi dati non puoi ricevere il codice di recupero.</p>`}<p class="mu">La casella da cui parte l’email. Con Gmail: server smtp.gmail.com, porta 587 e una “password per le app”, non quella normale.</p><div class="par"><label>Server SMTP<input name="server" required placeholder="smtp.gmail.com" value="${esc(S.postaServer)}"></label><label>Porta<input name="porta" type="number" min="1" max="65535" required value="${S.postaPorta||587}"></label><label>Indirizzo della casella<input name="utente" type="email" required value="${esc(S.postaUtente)}"></label><label>Password della casella${S.postaPronta?" (vuota = invariata)":""}<input name="password" type="password" autocomplete="off"${S.postaPronta?"":" required"}></label></div><div class="row"><button class="pri">Salva</button><button type="button" id="prova"${S.postaPronta?"":" disabled"}>Invia email di prova</button></div></form>
+    <div class="box"><h3>Esporta e importa parametri</h3><p class="mu">Per ritrovare le impostazioni su un altro PC o dopo una reinstallazione.</p><div class="row"><button id="esp">Esporta…</button><button id="imp">Importa…</button></div></div>
+    <div class="box"><h3>Cartella dei dati</h3><p style="overflow-wrap:anywhere">${esc(S.cartella)}</p><button id="cart">Cambia cartella…</button><p class="mu">Clienti, lavori e note sono salvati in chiaro in questa cartella: il login protegge il programma, non i file.</p></div>`;
+  $("#fa").onsubmit=run(async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));if(v.nuova!==v.ripeti)throw new Error("Le due nuove password sono diverse");await cmd("account.salva",v,"Accesso aggiornato")});
+  $("#fp").onsubmit=run(async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));await cmd("posta.salva",{...v,porta:+v.porta},"Casella salvata: ora invia l’email di prova")});
+  $("#prova").onclick=run(async e=>{const b=e.currentTarget;b.disabled=true;msg("Invio in corso…");try{await send("posta.prova");msg("Email inviata a "+S.email)}finally{b.disabled=false}});
+  $("#esp").onclick=run(esporta);
+  $("#imp").onclick=run(async()=>{const r=await importa();if(!r)return;S=norm(await send("stato"));F=iniziale();draw();msg(r.avviso||"Parametri importati",!!r.avviso)});
+  $("#cart").onclick=run(async()=>{const c=S.cartella;await cmd("param.cartella");if(S.cartella!==c){aperto="";F=iniziale();msg("Cartella cambiata")}})}
+};
+
+function dettaglio(l){
+  const c=cli(l.clienteId),note=[...l.note].reverse();
+  $("#main").innerHTML=`<div class="row top"><button id="ind">‹ Lavori</button><h2>${esc(l.titolo)}</h2><span class="sp"></span><button id="mod">Modifica</button><button class="del" id="del">Elimina</button></div>
+    <div class="box"><div class="row" style="gap:8px 22px">${selStato(l)}<span>Cliente: <button class="link" id="vc">${esc(c?.nome)}</button></span><span>Inizio: <b>${data(l.inizio)||"—"}</b></span><span class="${ritardo(l)?"late":""}">Fine prevista: <b>${data(l.fine)||"—"}</b>${ritardo(l)?" · in ritardo":""}</span>${l.chiuso?`<span>Chiuso il: <b>${data(l.chiuso)}</b></span>`:""}</div><div class="pre" style="margin-top:12px">${esc(l.descrizione)}</div></div>
+    <div class="due"><div class="box"><div class="row"><h3>Note</h3><span class="mu">${note.length}</span><span class="sp"></span><button class="sm" id="nn">Aggiungi</button></div>${note.map(n=>`<div class="v" data-n="${esc(n.id)}"><div class="row"><small>${ora(n.quando)}${n.modificata?` · modificata ${ora(n.modificata)}`:""}</small><span class="sp"></span><button class="sm mod">Modifica</button><button class="sm del">Elimina</button></div><div class="pre">${esc(n.testo)}</div></div>`).join("")||`<p class="mu" style="margin:8px 0 0">Nessuna nota.</p>`}</div>
+    <div>${collegamenti("Collegamenti del cliente",c?.collegamenti??[],{clienteId:l.clienteId})}${collegamenti("Collegamenti di questo lavoro",l.collegamenti,{lavoroId:l.id})}</div></div>`;
+  attivaStati();attivaColl({c:[c?.collegamenti??[],{clienteId:l.clienteId}],l:[l.collegamenti,{lavoroId:l.id}]});
+  $("#ind").onclick=()=>vai("lav");$("#vc").onclick=()=>vai("cli",l.clienteId);$("#mod").onclick=run(()=>editLavoro(l));$("#nn").onclick=run(()=>editNota(l));
+  $("#del").onclick=run(async()=>{if(await chiedi(`Eliminare il lavoro “${l.titolo}” con le sue note e i suoi collegamenti?`,"Elimina"))await cmd("lavoro.elimina",{id:l.id},"Lavoro eliminato")});
+  $$("[data-n]").forEach(r=>{const n=l.note.find(x=>x.id===r.dataset.n);$(".mod",r).onclick=run(()=>editNota(l,n));
+    $(".del",r).onclick=run(async()=>{if(await chiedi("Eliminare questa nota?","Elimina"))await cmd("nota.elimina",{lavoroId:l.id,id:n.id},"Nota eliminata")})})}
+
+const iniziale=()=>structuredClone(S.filtri.find(f=>f.nome.toLowerCase()==="attivi")??vuoto());
+function draw(){
+  applyTheme(S.tema);
+  $("#tema").textContent=document.documentElement.classList.contains("dark")?"☀ Tema chiaro":"☾ Tema scuro";
+  if(S.errore)page="par";
+  $$("nav [data-p]").forEach(b=>b.dataset.p===page?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  $("#tip").hidden=true;P[page]();
+  if(S.errore)$("#main").insertAdjacentHTML("afterbegin",`<div class="warn" role="alert">${esc(S.errore)}</div>`)}
+$$("nav [data-p]").forEach(b=>b.onclick=run(async()=>{S=norm(await send("stato"));vai(b.dataset.p)}));
+$("#tema").onclick=run(()=>cmd("param.tema",document.documentElement.classList.contains("dark")?"light":"dark"));
+$("#esci").onclick=run(async()=>{await send("esci");S=null;$("#main").innerHTML="";login("entra")});
+
+// Schermate prima dell'accesso: registra, entra, recupera, codice.
+function login(modo,info=""){
+  document.body.className="fuori";
+  const pw=(n,t,a)=>`<label>${t}<input name="${n}" type="password" required ${a==="new-password"?'minlength="8" ':""}autocomplete="${a}"></label>`;
+  const M={
+    registra:["Crea l’accesso",`<p class="mu">Primo avvio: scegli utente e password. L’email serve a recuperare la password.</p><label>Utente<input name="utente" required maxlength="60"></label><label>Email<input name="email" type="email" required></label>${pw("password","Password (almeno 8 caratteri)","new-password")}${pw("ripeti","Ripeti password","new-password")}`,"Crea ed entra"],
+    entra:["Accedi",`<label>Utente o email<input name="utente" required></label>${pw("password","Password","current-password")}`,"Entra"],
+    recupera:["Password dimenticata",`<p class="mu">Invieremo un codice all’email registrata.</p><label>Utente o email<input name="utente" required></label>`,"Invia codice"],
+    codice:["Nuova password",`<p class="mu">Codice inviato a ${esc(info)}. Vale 15 minuti.</p><label>Codice<input name="codice" required inputmode="numeric" maxlength="8" autocomplete="off"></label>${pw("nuova","Nuova password (almeno 8 caratteri)","new-password")}${pw("ripeti","Ripeti password","new-password")}`,"Cambia password"]}[modo];
+  $("#login").innerHTML=`<div class="box"><img class="logo" src="${LOGO}" alt=""><h1>Gestione dei lavori</h1><form><h3>${M[0]}</h3>${M[1]}<button class="pri">${M[2]}</button>${modo==="entra"?`<button type="button" class="link" id="dim">Password dimenticata?</button>`:modo==="registra"?`<button type="button" class="link" id="imp">Hai un file di parametri? Importalo</button>`:`<button type="button" class="link" id="tor">Torna all’accesso</button>`}</form></div>`;
+  $("#login input").focus();
+  if($("#dim"))$("#dim").onclick=()=>login("recupera");if($("#tor"))$("#tor").onclick=()=>login("entra");
+  if($("#imp"))$("#imp").onclick=run(async()=>{const r=await importa();if(!r)return;applyTheme((await send("sessione")).tema);login("entra");msg(r.avviso||"Parametri importati: accedi con utente e password di prima",!!r.avviso)});
+  $("#login form").onsubmit=run(async e=>{e.preventDefault();const b=$("#login .pri");if(b.disabled)return;
+    const v=Object.fromEntries(new FormData(e.target));if("ripeti"in v&&v.ripeti!==(v.nuova??v.password))throw new Error("Le due password sono diverse");
+    b.disabled=true;try{
+      if(modo==="recupera"){const r=await send("recupera",v);return login("codice",r.email)}
+      await send(modo==="codice"?"reimposta":modo,v);await entra()}finally{b.disabled=false}})}
+async function entra(){S=norm(await send("stato"));F=iniziale();page="lav";aperto="";$("#login").innerHTML="";$("#msg").hidden=true;document.body.className="";draw()}
+run(async()=>{const s=await send("sessione");applyTheme(s.tema);if(s.dentro)await entra();else login(s.registrato?"entra":"registra")})();
+</script>
+</body>
+</html>
